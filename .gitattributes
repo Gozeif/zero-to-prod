@@ -1,0 +1,4 @@
+# Shell scripts must keep Unix (LF) line endings, even when checked out on
+# Windows. With Windows (CRLF) endings, bash fails with errors like
+# "$'\r': command not found".
+*.sh text eol=lf
