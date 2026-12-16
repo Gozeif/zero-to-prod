@@ -7,31 +7,40 @@ source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 PROCESS_OK=1 #checks process
 REQUEST_OK=1 #checks connection to service
 
-FILE=./shortly.pid
+rc=0
+PID=$(get_pid) || rc=$?
 
-if [[ ! -f "$FILE" ]]; then
-    echo "Shortly is not running (no pid file)" >&2
-    PROCESS_OK=0
-elif [[ ! -s "$FILE" ]]; then
-    echo "PID file: empty" >&2
-    PROCESS_OK=0
-elif [[ ! -r "$FILE" ]]; then
-    echo "PID file: not readable" >&2
-    PROCESS_OK=0
-else
-    PID=$(cat "$FILE")
-    if ! kill -0 "$PID" 2>/dev/null; then
-        echo "Process: dead" >&2
+case "$rc" in
+    0)
+        if ! is_running "$PID"; then
+            echo "Process: dead" >&2
+            PROCESS_OK=0
+        fi
+        ;;
+    1)
+        echo "PID file: not found" >&2
         PROCESS_OK=0
-    fi
-fi
+        ;;
+    2)
+        echo "PID file: empty" >&2
+        PROCESS_OK=0
+        ;;
+    3)
+        echo "PID file: not readable" >&2
+        PROCESS_OK=0
+        ;;
+    *)
+        echo "unexpected error (code $rc)" >&2
+        PROCESS_OK=0
+        ;;
+esac
 
 if (( PROCESS_OK )); then
     echo "Process: running (PID $PID)"
 fi
 
 BASE="${1:-http://127.0.0.1:8000}"
-if curl -fs --max-time 30 "$BASE/health" -o /dev/null; then
+if curl -fs --max-time 2 "$BASE/health" -o /dev/null; then
     echo "Health: ok"
 else
     echo "Health: failing" >&2
