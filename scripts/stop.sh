@@ -15,7 +15,7 @@ case "$rc" in
             exit 0
         else
             kill "$PID"
-            echo "Stopped Shortly (PID $PID)"
+            echo "Stopped Shortly (PID ${PID})"
             rm -f "$PID_FILE"
             echo "Removed PID file"
             exit 0

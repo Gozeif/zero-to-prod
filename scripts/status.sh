@@ -36,7 +36,7 @@ case "$rc" in
 esac
 
 if (( PROCESS_OK )); then
-    echo "Process: running (PID $PID)"
+    echo "Process: running (PID ${PID})"
 fi
 
 BASE="${1:-http://127.0.0.1:8000}"
